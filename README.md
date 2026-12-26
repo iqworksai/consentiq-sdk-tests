@@ -66,12 +66,18 @@ The cases also pin down these rules:
   without regard to case.
 - The signature covers the raw bytes received. A body parsed and re-serialized does not verify.
 - A hex `v1` of the wrong length is a signature mismatch.
+- When `t` or `v1` appears more than once, the last one counts.
 
 ### Idempotency keys: `idempotencyKey.cases`
 
 The `Idempotency-Key` header must match `idempotencyKey.pattern` over the whole string. For each case,
 the SDK's own key check must agree with `valid`, so an invalid key is refused before any request is
 sent.
+
+`pattern` is written for JavaScript, where `$` without the `m` flag matches only at the end. In Python,
+PHP, Ruby, Java and .NET, `$` also matches before a trailing newline, and Ruby's `^` matches after any
+newline, so the cases include keys with a newline. Anchor with `\A` and `\z` (`\Z` in Python), or check
+the length and the characters directly.
 
 ## Using the vectors in an SDK
 

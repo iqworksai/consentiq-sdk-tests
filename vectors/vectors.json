@@ -275,6 +275,36 @@
         "expected": "ok"
       },
       {
+        "id": "duplicate-v1-last-right",
+        "secret": "whsec_test_vector_secret",
+        "body": "{\"id\":\"evt_vector_1\",\"type\":\"consent.granted\",\"contract_version\":\"v1\",\"data\":{\"consent_id\":\"c_1\"}}",
+        "headers": {
+          "x-iqworks-signature": "t=1800000000,v1=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,v1=15d3cd3d170d188290c8bbe3669a7959f4f8771e4f4370d9924e9538b0b6d38c"
+        },
+        "now": 1800000000,
+        "expected": "ok"
+      },
+      {
+        "id": "duplicate-v1-last-wrong",
+        "secret": "whsec_test_vector_secret",
+        "body": "{\"id\":\"evt_vector_1\",\"type\":\"consent.granted\",\"contract_version\":\"v1\",\"data\":{\"consent_id\":\"c_1\"}}",
+        "headers": {
+          "x-iqworks-signature": "t=1800000000,v1=15d3cd3d170d188290c8bbe3669a7959f4f8771e4f4370d9924e9538b0b6d38c,v1=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "now": 1800000000,
+        "expected": "signature_mismatch"
+      },
+      {
+        "id": "duplicate-t-last-stale",
+        "secret": "whsec_test_vector_secret",
+        "body": "{\"id\":\"evt_vector_1\",\"type\":\"consent.granted\",\"contract_version\":\"v1\",\"data\":{\"consent_id\":\"c_1\"}}",
+        "headers": {
+          "x-iqworks-signature": "t=1800000000,t=1799996400,v1=15d3cd3d170d188290c8bbe3669a7959f4f8771e4f4370d9924e9538b0b6d38c"
+        },
+        "now": 1800000000,
+        "expected": "timestamp_out_of_tolerance"
+      },
+      {
         "id": "missing-header",
         "secret": "whsec_test_vector_secret",
         "body": "{\"id\":\"evt_vector_1\",\"type\":\"consent.granted\",\"contract_version\":\"v1\",\"data\":{\"consent_id\":\"c_1\"}}",
@@ -538,6 +568,18 @@
       },
       {
         "key": "colon:key:1234",
+        "valid": false
+      },
+      {
+        "key": "abcdefgh\n",
+        "valid": false
+      },
+      {
+        "key": "abcd\nefgh",
+        "valid": false
+      },
+      {
+        "key": "\nabcdefgh",
         "valid": false
       }
     ]
