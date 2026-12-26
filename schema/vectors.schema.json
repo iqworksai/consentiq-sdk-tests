@@ -31,10 +31,11 @@
     "webhookSignature": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["header", "format", "toleranceSeconds", "sign", "verify"],
+      "required": ["header", "format", "rule", "toleranceSeconds", "sign", "verify"],
       "properties": {
         "header": { "const": "x-iqworks-signature" },
         "format": { "type": "string" },
+        "rule": { "type": "string" },
         "toleranceSeconds": { "type": "integer", "minimum": 1 },
         "sign": {
           "type": "array",
@@ -129,7 +130,12 @@
         "body": { "type": "string" },
         "headers": {
           "type": "object",
-          "additionalProperties": { "type": "string" }
+          "additionalProperties": {
+            "oneOf": [
+              { "type": "string" },
+              { "type": "array", "minItems": 2, "items": { "type": "string" } }
+            ]
+          }
         },
         "now": { "$ref": "#/$defs/unixSeconds" },
         "expected": {

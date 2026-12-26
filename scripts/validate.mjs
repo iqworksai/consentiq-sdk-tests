@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import Ajv2020 from 'ajv/dist/2020.js';
 
@@ -32,6 +33,21 @@ if (errors.length === 0) {
     }
   }
 
+  // The expected values are recomputed here, independently of the server, so a hand edit or a broken
+  // generator cannot ship a signature no SDK could reproduce.
+  const hmac = (algorithm, secret, message) => createHmac(algorithm, secret).update(message, 'utf8').digest('hex');
+  for (const c of vectors.webhookSignature.sign) {
+    const expected = `t=${c.timestamp},v1=${hmac('sha256', c.secret, `${c.timestamp}.${c.body}`)}`;
+    if (c.expected !== expected) errors.push(`webhookSignature.sign "${c.id}": expected ${expected}, the file says ${c.expected}`);
+  }
+  for (const c of vectors.identityToken.sign) {
+    const exp = c.now + c.ttlSeconds;
+    if (c.exp !== exp) errors.push(`identityToken.sign "${c.id}": exp should be ${exp}, the file says ${c.exp}`);
+    if (c.ttlSeconds > vectors.identityToken.maxTtlSeconds) errors.push(`identityToken.sign "${c.id}": ttlSeconds is over maxTtlSeconds`);
+    const expected = `v2.${exp}.${hmac('sha512', c.secret, `${c.normalizedIdentifier}:${c.consentPointToken}:${exp}`)}`;
+    if (c.expected !== expected) errors.push(`identityToken.sign "${c.id}": expected ${expected}, the file says ${c.expected}`);
+  }
+
   const keys = new Set();
   for (const { key } of vectors.idempotencyKey.cases) {
     if (keys.has(key)) errors.push(`idempotencyKey.cases: duplicate key "${key}"`);
@@ -40,7 +56,7 @@ if (errors.length === 0) {
 }
 
 if (errors.length > 0) {
-  console.error(`vectors/vectors.json does not match the schema:\n${errors.map((e) => `  ${e}`).join('\n')}`);
+  console.error(`vectors/vectors.json is not valid:\n${errors.map((e) => `  ${e}`).join('\n')}`);
   process.exit(1);
 }
 

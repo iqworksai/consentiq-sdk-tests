@@ -28,7 +28,11 @@ or refuse the input (throw, return an error, whatever is idiomatic):
   forms the server accepts but an SDK cannot safely guess at, such as a phone number without its `+`.
 - Returning any other value is a failure.
 
-Emails are trimmed and lowercased; phone numbers become E.164 (`+` and digits only).
+Emails are trimmed and lowercased; phone numbers become E.164 (`+` and digits only). Trimming removes
+Unicode whitespace, including a byte order mark, a no-break space and NEL (U+0085). Lowercasing follows
+Unicode's locale-independent rules, as JavaScript's `toLowerCase` does: a final `Σ` becomes `ς`, `İ`
+becomes `i̇` (two code points), and `ß` stays `ß`. Use these rules rather than a language default that
+depends on the locale.
 
 ### Identity token signing: `identityToken.sign`
 
@@ -52,9 +56,9 @@ each outcome must be distinguishable and map one-to-one to these values:
 |---|---|
 | `ok` | The signature is valid and the body is a ConsentIQ event (a JSON object with a string `type`) |
 | `missing_signature` | The signature header is absent or empty |
-| `malformed_signature` | The header cannot be parsed: no `t`, no `v1`, an empty or non-hex `v1`, or a `t` that is not a plain non-negative integer |
+| `malformed_signature` | No `t`, a `t` that is not 1 to 12 ASCII digits, or no `v1` of exactly 64 hex characters |
 | `timestamp_out_of_tolerance` | `t` is more than `toleranceSeconds` before or after `now` |
-| `signature_mismatch` | No `v1` value matches the HMAC of the raw body |
+| `signature_mismatch` | No candidate `v1` matches the HMAC of the raw body |
 | `invalid_payload` | The signature is valid but the body is not a ConsentIQ event |
 
 The cases also pin down these rules:
@@ -62,11 +66,20 @@ The cases also pin down these rules:
 - The checks run in the order of the table above, so a stale timestamp is reported even when the
   signature would also mismatch.
 - The tolerance is inclusive: exactly `toleranceSeconds` either side is accepted.
-- Unknown schemes (such as `v0=`) are ignored, a space after a comma is allowed, and hex is compared
-  without regard to case.
+- The header name is matched without regard to case. A header sent more than once is read as its
+  values joined with `, ` (a comma and a space), in the order received, as `fetch`'s `Headers` joins them.
+- The header is split on commas and each part trimmed; the first `=` in a part separates its key from
+  its value. Unknown schemes (such as `v0=`) are ignored, and hex is compared without regard to case.
+- `t` is the last `t` in the header, and it must be 1 to 12 ASCII digits: no sign, exponent or
+  non-ASCII digit. The HMAC is computed over `t` exactly as sent, leading zeros included, not over a
+  number parsed from it.
+- Every `v1` of exactly 64 hex characters is a candidate, and **any** candidate that matches verifies,
+  so a webhook signed with an old and a new secret during a rotation passes. A `v1` of any other length
+  or with a non-hex character is ignored; a header with no candidate left is `malformed_signature`.
+  Compare every candidate in constant time, so the time taken does not say which one matched.
 - The signature covers the raw bytes received. A body parsed and re-serialized does not verify.
-- A hex `v1` of the wrong length is a signature mismatch.
-- When `t` or `v1` appears more than once, the last one counts.
+
+`webhookSignature.rule` states the same rules in one paragraph.
 
 ### Idempotency keys: `idempotencyKey.cases`
 
@@ -81,19 +94,23 @@ the length and the characters directly.
 
 ## Using the vectors in an SDK
 
-Check this repository out at a pinned tag in CI, load `vectors/vectors.json`, and assert every case in
-every group. A skipped case counts as a failure. In GitHub Actions:
+Check this repository out in CI at the full commit SHA of a release tag, load `vectors/vectors.json`, and
+assert every case in every group. A skipped case counts as a failure. Pin the SHA rather than the tag,
+since a tag can be moved. In GitHub Actions:
 
 ```yaml
 - uses: actions/checkout@v7
   with:
     repository: iqworksai/consentiq-sdk-tests
-    ref: v1.0.0
+    ref: <40-character commit SHA of the release tag> # v1.0.0
     path: consentiq-sdk-tests
+- run: <the SDK's test command>
+  env:
+    CONSENTIQ_SDK_VECTORS: ${{ github.workspace }}/consentiq-sdk-tests/vectors/vectors.json
 ```
 
-Then point the SDK's test suite at `consentiq-sdk-tests/vectors/vectors.json`. Moving to a newer tag is
-a deliberate change in the SDK, made in its own pull request.
+The SDK's test suite reads the file's path from `CONSENTIQ_SDK_VECTORS`. Moving to a newer release is a
+deliberate change in the SDK, made in its own pull request.
 
 ## Versioning
 
@@ -114,8 +131,9 @@ npm ci
 npm test
 ```
 
-`npm test` validates `vectors/vectors.json` against the schema and checks that case IDs are unique. CI
-runs the same check on every pull request.
+`npm test` validates `vectors/vectors.json` against the schema, checks that case IDs are unique, and
+recomputes every `identityToken.sign` and `webhookSignature.sign` value with `node:crypto`, failing on any
+mismatch. CI runs the same check on every pull request.
 
 ## License
 
