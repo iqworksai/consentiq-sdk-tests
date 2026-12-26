@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/iqworksai/consentiq-sdk-tests/schema/vectors.schema.json",
+  "title": "ConsentIQ SDK conformance vectors",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["about", "version", "identityToken", "webhookSignature", "idempotencyKey"],
+  "properties": {
+    "about": { "type": "string" },
+    "version": { "type": "integer", "minimum": 1 },
+    "identityToken": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["format", "maxTtlSeconds", "normalizationRule", "normalization", "sign"],
+      "properties": {
+        "format": { "type": "string" },
+        "maxTtlSeconds": { "type": "integer", "minimum": 1 },
+        "normalizationRule": { "type": "string" },
+        "normalization": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/normalizationCase" }
+        },
+        "sign": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/identitySignCase" }
+        }
+      }
+    },
+    "webhookSignature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["header", "format", "toleranceSeconds", "sign", "verify"],
+      "properties": {
+        "header": { "const": "x-iqworks-signature" },
+        "format": { "type": "string" },
+        "toleranceSeconds": { "type": "integer", "minimum": 1 },
+        "sign": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/webhookSignCase" }
+        },
+        "verify": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/webhookVerifyCase" }
+        }
+      }
+    },
+    "idempotencyKey": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["header", "pattern", "cases"],
+      "properties": {
+        "header": { "const": "Idempotency-Key" },
+        "pattern": { "type": "string", "minLength": 1 },
+        "cases": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["key", "valid"],
+            "properties": {
+              "key": { "type": "string" },
+              "valid": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "caseId": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "unixSeconds": { "type": "integer", "minimum": 0 },
+    "identifierKind": { "enum": ["email", "phone"] },
+    "normalizationCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "input", "expected"],
+      "properties": {
+        "id": { "$ref": "#/$defs/caseId" },
+        "kind": { "$ref": "#/$defs/identifierKind" },
+        "input": { "type": "string" },
+        "sdkMayRefuse": { "const": true },
+        "expected": { "type": ["string", "null"] }
+      }
+    },
+    "identitySignCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "identifier", "consentPointToken", "secret", "now", "ttlSeconds", "normalizedIdentifier", "exp", "expected"],
+      "properties": {
+        "id": { "$ref": "#/$defs/caseId" },
+        "kind": { "$ref": "#/$defs/identifierKind" },
+        "identifier": { "type": "string" },
+        "consentPointToken": { "type": "string", "minLength": 1 },
+        "secret": { "type": "string", "minLength": 1 },
+        "now": { "$ref": "#/$defs/unixSeconds" },
+        "ttlSeconds": { "type": "integer", "minimum": 1 },
+        "normalizedIdentifier": { "type": "string", "minLength": 1 },
+        "exp": { "$ref": "#/$defs/unixSeconds" },
+        "expected": { "type": "string", "pattern": "^v2\\.[0-9]+\\.[0-9a-f]{128}$" }
+      }
+    },
+    "webhookSignCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "secret", "body", "timestamp", "expected"],
+      "properties": {
+        "id": { "$ref": "#/$defs/caseId" },
+        "secret": { "type": "string", "minLength": 1 },
+        "body": { "type": "string" },
+        "timestamp": { "$ref": "#/$defs/unixSeconds" },
+        "expected": { "type": "string", "pattern": "^t=[0-9]+,v1=[0-9a-f]{64}$" }
+      }
+    },
+    "webhookVerifyCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "secret", "body", "headers", "now", "expected"],
+      "properties": {
+        "id": { "$ref": "#/$defs/caseId" },
+        "secret": { "type": "string", "minLength": 1 },
+        "body": { "type": "string" },
+        "headers": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "now": { "$ref": "#/$defs/unixSeconds" },
+        "expected": {
+          "enum": [
+            "ok",
+            "missing_signature",
+            "malformed_signature",
+            "timestamp_out_of_tolerance",
+            "signature_mismatch",
+            "invalid_payload"
+          ]
+        }
+      }
+    }
+  }
+}
