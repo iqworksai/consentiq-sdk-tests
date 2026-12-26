@@ -91,6 +91,24 @@
         "expected": "user@example.com"
       },
       {
+        "id": "email-trailing-space-then-nel",
+        "kind": "email",
+        "input": "a@b.com ",
+        "expected": null
+      },
+      {
+        "id": "email-sigma-after-digit",
+        "kind": "email",
+        "input": "A1Σ@b.gr",
+        "expected": "a1σ@b.gr"
+      },
+      {
+        "id": "email-sigma-after-other-lowercase",
+        "kind": "email",
+        "input": "ⓐΣ@b.gr",
+        "expected": "ⓐς@b.gr"
+      },
+      {
         "id": "phone-india-spaces",
         "kind": "phone",
         "input": "+91 98765 43210",
@@ -237,7 +255,7 @@
   "webhookSignature": {
     "header": "x-iqworks-signature",
     "format": "t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\">",
-    "rule": "Match the header name case-insensitively. A header sent more than once is joined with \", \". Split on commas and trim each part. t is the last t and must be 1 to 12 ASCII digits. Each v1 that is exactly 64 hex characters, either case, is a candidate; other v1 values are ignored, and a header with no candidate is malformed. Check the timestamp before the signature. Compare every candidate in constant time; any match verifies.",
+    "rule": "Match the header name case-insensitively, and join a header sent more than once with \", \". Split on \",\". In each part, split at the first \"=\" (a part with no \"=\", or with \"=\" first, is skipped) and trim the key and the value with JavaScript String.prototype.trim, which does not remove U+0085 or U+001C. t is the last t and must be 1 to 12 ASCII digits. Each v1 that is exactly 64 hex characters, either case, is a candidate; other v1 values are ignored, and a header with no candidate is malformed. Check the timestamp before the signature. Compare every candidate in constant time; any match verifies.",
     "toleranceSeconds": 300,
     "sign": [
       {
@@ -512,6 +530,66 @@
         },
         "now": 1800000000,
         "expected": "malformed_signature"
+      },
+      {
+        "id": "header-nel-after-v1",
+        "secret": "whsec_test_vector_secret",
+        "body": "{\"id\": \"a3f1c0de-0000-4000-8000-000000000001\", \"data\": {\"proof\": {\"hash\": \"9f2c…\", \"previous_hash\": null}, \"changed\": {\"channels\": [], \"categories\": []}, \"decisions\": {\"channels\": [], \"purposes\": [{\"label\": \"Respond to customer inquiries\", \"status\": \"granted\", \"is_required\": true, \"consent_item_id\": \"06e94d25-ec46-45a9-8dc2-7f95309e1ccd\"}, {\"label\": \"Marketing\", \"status\": \"denied\", \"is_required\": false, \"consent_item_id\": \"ebce9795-09df-4d97-b288-49395a46cf0d\"}], \"categories\": []}, \"subject_id\": \"049f59b57b06b5c51239fe484697266f6453c923f87c0d151b2bfff1b495b038\", \"geo_country\": \"IN\", \"property_id\": \"265201d6-1110-4379-87ef-60e771d66e74\", \"audit_log_id\": \"e9c25001-74c8-46b2-baa6-27cd944243e6\", \"consented_at\": \"2026-08-03T09:14:03.221Z\", \"property_key\": \"3d7bd8d6-bd12-4b7e-aecc-9131184c8206\", \"subject_type\": \"user\", \"change_source\": \"consent_page_redirect\", \"consent_method\": \"consent_page_redirect\", \"privacy_notice\": {\"id\": \"f101a380-c489-4071-808b-81d956ad55bc\", \"version\": 1}, \"consent_page_id\": \"cf287c7b-53ba-4a88-9f0b-3264900f8951\", \"consent_record_id\": \"6bf1c705-ba1d-4938-8c27-556e15c92d1f\", \"first_consented_at\": \"2026-08-03T09:14:03.221Z\", \"regulation_applied\": \"dpdpa\", \"subject_email_hash\": \"4a4d7125bd9c007e07e705a5aa1eea94eb382042598809f6ece7ff1236e5bdae\", \"subject_phone_hash\": null, \"supersedes_record_id\": null}, \"type\": \"consent.created\", \"origin\": \"database\", \"source\": \"iqworks\", \"sent_at\": \"2026-08-03T09:14:03.402Z\", \"version\": \"2026-09-10\", \"delivery\": {\"id\": \"b7e2d1f4-0000-4000-8000-000000000002\", \"subscription_id\": \"c1d4e5f6-0000-4000-8000-000000000003\"}, \"occurred_at\": \"2026-08-03T09:14:03.221Z\", \"organization_id\": \"7c9e6679-7425-40de-944b-e07fc1f90ae7\"}",
+        "headers": {
+          "x-iqworks-signature": "t=1800000000,v1=e698f971e62877ea5f8921446cb9e14bec86e2d450d8c1ce3140a1b80ffb33f0"
+        },
+        "now": 1800000000,
+        "expected": "malformed_signature"
+      },
+      {
+        "id": "header-nel-before-t",
+        "secret": "whsec_test_vector_secret",
+        "body": "{\"id\": \"a3f1c0de-0000-4000-8000-000000000001\", \"data\": {\"proof\": {\"hash\": \"9f2c…\", \"previous_hash\": null}, \"changed\": {\"channels\": [], \"categories\": []}, \"decisions\": {\"channels\": [], \"purposes\": [{\"label\": \"Respond to customer inquiries\", \"status\": \"granted\", \"is_required\": true, \"consent_item_id\": \"06e94d25-ec46-45a9-8dc2-7f95309e1ccd\"}, {\"label\": \"Marketing\", \"status\": \"denied\", \"is_required\": false, \"consent_item_id\": \"ebce9795-09df-4d97-b288-49395a46cf0d\"}], \"categories\": []}, \"subject_id\": \"049f59b57b06b5c51239fe484697266f6453c923f87c0d151b2bfff1b495b038\", \"geo_country\": \"IN\", \"property_id\": \"265201d6-1110-4379-87ef-60e771d66e74\", \"audit_log_id\": \"e9c25001-74c8-46b2-baa6-27cd944243e6\", \"consented_at\": \"2026-08-03T09:14:03.221Z\", \"property_key\": \"3d7bd8d6-bd12-4b7e-aecc-9131184c8206\", \"subject_type\": \"user\", \"change_source\": \"consent_page_redirect\", \"consent_method\": \"consent_page_redirect\", \"privacy_notice\": {\"id\": \"f101a380-c489-4071-808b-81d956ad55bc\", \"version\": 1}, \"consent_page_id\": \"cf287c7b-53ba-4a88-9f0b-3264900f8951\", \"consent_record_id\": \"6bf1c705-ba1d-4938-8c27-556e15c92d1f\", \"first_consented_at\": \"2026-08-03T09:14:03.221Z\", \"regulation_applied\": \"dpdpa\", \"subject_email_hash\": \"4a4d7125bd9c007e07e705a5aa1eea94eb382042598809f6ece7ff1236e5bdae\", \"subject_phone_hash\": null, \"supersedes_record_id\": null}, \"type\": \"consent.created\", \"origin\": \"database\", \"source\": \"iqworks\", \"sent_at\": \"2026-08-03T09:14:03.402Z\", \"version\": \"2026-09-10\", \"delivery\": {\"id\": \"b7e2d1f4-0000-4000-8000-000000000002\", \"subscription_id\": \"c1d4e5f6-0000-4000-8000-000000000003\"}, \"occurred_at\": \"2026-08-03T09:14:03.221Z\", \"organization_id\": \"7c9e6679-7425-40de-944b-e07fc1f90ae7\"}",
+        "headers": {
+          "x-iqworks-signature": "t=1800000000,v1=e698f971e62877ea5f8921446cb9e14bec86e2d450d8c1ce3140a1b80ffb33f0"
+        },
+        "now": 1800000000,
+        "expected": "malformed_signature"
+      },
+      {
+        "id": "header-trailing-bom",
+        "secret": "whsec_test_vector_secret",
+        "body": "{\"id\": \"a3f1c0de-0000-4000-8000-000000000001\", \"data\": {\"proof\": {\"hash\": \"9f2c…\", \"previous_hash\": null}, \"changed\": {\"channels\": [], \"categories\": []}, \"decisions\": {\"channels\": [], \"purposes\": [{\"label\": \"Respond to customer inquiries\", \"status\": \"granted\", \"is_required\": true, \"consent_item_id\": \"06e94d25-ec46-45a9-8dc2-7f95309e1ccd\"}, {\"label\": \"Marketing\", \"status\": \"denied\", \"is_required\": false, \"consent_item_id\": \"ebce9795-09df-4d97-b288-49395a46cf0d\"}], \"categories\": []}, \"subject_id\": \"049f59b57b06b5c51239fe484697266f6453c923f87c0d151b2bfff1b495b038\", \"geo_country\": \"IN\", \"property_id\": \"265201d6-1110-4379-87ef-60e771d66e74\", \"audit_log_id\": \"e9c25001-74c8-46b2-baa6-27cd944243e6\", \"consented_at\": \"2026-08-03T09:14:03.221Z\", \"property_key\": \"3d7bd8d6-bd12-4b7e-aecc-9131184c8206\", \"subject_type\": \"user\", \"change_source\": \"consent_page_redirect\", \"consent_method\": \"consent_page_redirect\", \"privacy_notice\": {\"id\": \"f101a380-c489-4071-808b-81d956ad55bc\", \"version\": 1}, \"consent_page_id\": \"cf287c7b-53ba-4a88-9f0b-3264900f8951\", \"consent_record_id\": \"6bf1c705-ba1d-4938-8c27-556e15c92d1f\", \"first_consented_at\": \"2026-08-03T09:14:03.221Z\", \"regulation_applied\": \"dpdpa\", \"subject_email_hash\": \"4a4d7125bd9c007e07e705a5aa1eea94eb382042598809f6ece7ff1236e5bdae\", \"subject_phone_hash\": null, \"supersedes_record_id\": null}, \"type\": \"consent.created\", \"origin\": \"database\", \"source\": \"iqworks\", \"sent_at\": \"2026-08-03T09:14:03.402Z\", \"version\": \"2026-09-10\", \"delivery\": {\"id\": \"b7e2d1f4-0000-4000-8000-000000000002\", \"subscription_id\": \"c1d4e5f6-0000-4000-8000-000000000003\"}, \"occurred_at\": \"2026-08-03T09:14:03.221Z\", \"organization_id\": \"7c9e6679-7425-40de-944b-e07fc1f90ae7\"}",
+        "headers": {
+          "x-iqworks-signature": "t=1800000000,v1=e698f971e62877ea5f8921446cb9e14bec86e2d450d8c1ce3140a1b80ffb33f0﻿"
+        },
+        "now": 1800000000,
+        "expected": "ok"
+      },
+      {
+        "id": "header-u001c-after-v1",
+        "secret": "whsec_test_vector_secret",
+        "body": "{\"id\": \"a3f1c0de-0000-4000-8000-000000000001\", \"data\": {\"proof\": {\"hash\": \"9f2c…\", \"previous_hash\": null}, \"changed\": {\"channels\": [], \"categories\": []}, \"decisions\": {\"channels\": [], \"purposes\": [{\"label\": \"Respond to customer inquiries\", \"status\": \"granted\", \"is_required\": true, \"consent_item_id\": \"06e94d25-ec46-45a9-8dc2-7f95309e1ccd\"}, {\"label\": \"Marketing\", \"status\": \"denied\", \"is_required\": false, \"consent_item_id\": \"ebce9795-09df-4d97-b288-49395a46cf0d\"}], \"categories\": []}, \"subject_id\": \"049f59b57b06b5c51239fe484697266f6453c923f87c0d151b2bfff1b495b038\", \"geo_country\": \"IN\", \"property_id\": \"265201d6-1110-4379-87ef-60e771d66e74\", \"audit_log_id\": \"e9c25001-74c8-46b2-baa6-27cd944243e6\", \"consented_at\": \"2026-08-03T09:14:03.221Z\", \"property_key\": \"3d7bd8d6-bd12-4b7e-aecc-9131184c8206\", \"subject_type\": \"user\", \"change_source\": \"consent_page_redirect\", \"consent_method\": \"consent_page_redirect\", \"privacy_notice\": {\"id\": \"f101a380-c489-4071-808b-81d956ad55bc\", \"version\": 1}, \"consent_page_id\": \"cf287c7b-53ba-4a88-9f0b-3264900f8951\", \"consent_record_id\": \"6bf1c705-ba1d-4938-8c27-556e15c92d1f\", \"first_consented_at\": \"2026-08-03T09:14:03.221Z\", \"regulation_applied\": \"dpdpa\", \"subject_email_hash\": \"4a4d7125bd9c007e07e705a5aa1eea94eb382042598809f6ece7ff1236e5bdae\", \"subject_phone_hash\": null, \"supersedes_record_id\": null}, \"type\": \"consent.created\", \"origin\": \"database\", \"source\": \"iqworks\", \"sent_at\": \"2026-08-03T09:14:03.402Z\", \"version\": \"2026-09-10\", \"delivery\": {\"id\": \"b7e2d1f4-0000-4000-8000-000000000002\", \"subscription_id\": \"c1d4e5f6-0000-4000-8000-000000000003\"}, \"occurred_at\": \"2026-08-03T09:14:03.221Z\", \"organization_id\": \"7c9e6679-7425-40de-944b-e07fc1f90ae7\"}",
+        "headers": {
+          "x-iqworks-signature": "t=1800000000,v1=e698f971e62877ea5f8921446cb9e14bec86e2d450d8c1ce3140a1b80ffb33f0\u001c"
+        },
+        "now": 1800000000,
+        "expected": "malformed_signature"
+      },
+      {
+        "id": "header-u001c-before-t",
+        "secret": "whsec_test_vector_secret",
+        "body": "{\"id\": \"a3f1c0de-0000-4000-8000-000000000001\", \"data\": {\"proof\": {\"hash\": \"9f2c…\", \"previous_hash\": null}, \"changed\": {\"channels\": [], \"categories\": []}, \"decisions\": {\"channels\": [], \"purposes\": [{\"label\": \"Respond to customer inquiries\", \"status\": \"granted\", \"is_required\": true, \"consent_item_id\": \"06e94d25-ec46-45a9-8dc2-7f95309e1ccd\"}, {\"label\": \"Marketing\", \"status\": \"denied\", \"is_required\": false, \"consent_item_id\": \"ebce9795-09df-4d97-b288-49395a46cf0d\"}], \"categories\": []}, \"subject_id\": \"049f59b57b06b5c51239fe484697266f6453c923f87c0d151b2bfff1b495b038\", \"geo_country\": \"IN\", \"property_id\": \"265201d6-1110-4379-87ef-60e771d66e74\", \"audit_log_id\": \"e9c25001-74c8-46b2-baa6-27cd944243e6\", \"consented_at\": \"2026-08-03T09:14:03.221Z\", \"property_key\": \"3d7bd8d6-bd12-4b7e-aecc-9131184c8206\", \"subject_type\": \"user\", \"change_source\": \"consent_page_redirect\", \"consent_method\": \"consent_page_redirect\", \"privacy_notice\": {\"id\": \"f101a380-c489-4071-808b-81d956ad55bc\", \"version\": 1}, \"consent_page_id\": \"cf287c7b-53ba-4a88-9f0b-3264900f8951\", \"consent_record_id\": \"6bf1c705-ba1d-4938-8c27-556e15c92d1f\", \"first_consented_at\": \"2026-08-03T09:14:03.221Z\", \"regulation_applied\": \"dpdpa\", \"subject_email_hash\": \"4a4d7125bd9c007e07e705a5aa1eea94eb382042598809f6ece7ff1236e5bdae\", \"subject_phone_hash\": null, \"supersedes_record_id\": null}, \"type\": \"consent.created\", \"origin\": \"database\", \"source\": \"iqworks\", \"sent_at\": \"2026-08-03T09:14:03.402Z\", \"version\": \"2026-09-10\", \"delivery\": {\"id\": \"b7e2d1f4-0000-4000-8000-000000000002\", \"subscription_id\": \"c1d4e5f6-0000-4000-8000-000000000003\"}, \"occurred_at\": \"2026-08-03T09:14:03.221Z\", \"organization_id\": \"7c9e6679-7425-40de-944b-e07fc1f90ae7\"}",
+        "headers": {
+          "x-iqworks-signature": "t=\u001c1800000000,v1=e698f971e62877ea5f8921446cb9e14bec86e2d450d8c1ce3140a1b80ffb33f0"
+        },
+        "now": 1800000000,
+        "expected": "malformed_signature"
+      },
+      {
+        "id": "header-nbsp-around-values",
+        "secret": "whsec_test_vector_secret",
+        "body": "{\"id\": \"a3f1c0de-0000-4000-8000-000000000001\", \"data\": {\"proof\": {\"hash\": \"9f2c…\", \"previous_hash\": null}, \"changed\": {\"channels\": [], \"categories\": []}, \"decisions\": {\"channels\": [], \"purposes\": [{\"label\": \"Respond to customer inquiries\", \"status\": \"granted\", \"is_required\": true, \"consent_item_id\": \"06e94d25-ec46-45a9-8dc2-7f95309e1ccd\"}, {\"label\": \"Marketing\", \"status\": \"denied\", \"is_required\": false, \"consent_item_id\": \"ebce9795-09df-4d97-b288-49395a46cf0d\"}], \"categories\": []}, \"subject_id\": \"049f59b57b06b5c51239fe484697266f6453c923f87c0d151b2bfff1b495b038\", \"geo_country\": \"IN\", \"property_id\": \"265201d6-1110-4379-87ef-60e771d66e74\", \"audit_log_id\": \"e9c25001-74c8-46b2-baa6-27cd944243e6\", \"consented_at\": \"2026-08-03T09:14:03.221Z\", \"property_key\": \"3d7bd8d6-bd12-4b7e-aecc-9131184c8206\", \"subject_type\": \"user\", \"change_source\": \"consent_page_redirect\", \"consent_method\": \"consent_page_redirect\", \"privacy_notice\": {\"id\": \"f101a380-c489-4071-808b-81d956ad55bc\", \"version\": 1}, \"consent_page_id\": \"cf287c7b-53ba-4a88-9f0b-3264900f8951\", \"consent_record_id\": \"6bf1c705-ba1d-4938-8c27-556e15c92d1f\", \"first_consented_at\": \"2026-08-03T09:14:03.221Z\", \"regulation_applied\": \"dpdpa\", \"subject_email_hash\": \"4a4d7125bd9c007e07e705a5aa1eea94eb382042598809f6ece7ff1236e5bdae\", \"subject_phone_hash\": null, \"supersedes_record_id\": null}, \"type\": \"consent.created\", \"origin\": \"database\", \"source\": \"iqworks\", \"sent_at\": \"2026-08-03T09:14:03.402Z\", \"version\": \"2026-09-10\", \"delivery\": {\"id\": \"b7e2d1f4-0000-4000-8000-000000000002\", \"subscription_id\": \"c1d4e5f6-0000-4000-8000-000000000003\"}, \"occurred_at\": \"2026-08-03T09:14:03.221Z\", \"organization_id\": \"7c9e6679-7425-40de-944b-e07fc1f90ae7\"}",
+        "headers": {
+          "x-iqworks-signature": "t= 1800000000 ,v1= e698f971e62877ea5f8921446cb9e14bec86e2d450d8c1ce3140a1b80ffb33f0 "
+        },
+        "now": 1800000000,
+        "expected": "ok"
       },
       {
         "id": "multiple-header-values-t-then-v1",

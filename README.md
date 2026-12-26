@@ -69,8 +69,11 @@ The cases also pin down these rules:
 - The tolerance is inclusive: exactly `toleranceSeconds` either side is accepted.
 - The header name is matched without regard to case. A header sent more than once is read as its
   values joined with `, ` (a comma and a space), in the order received, as `fetch`'s `Headers` joins them.
-- The header is split on commas and each part trimmed; the first `=` in a part separates its key from
-  its value. Unknown schemes (such as `v0=`) are ignored, and hex is compared without regard to case.
+- The header is split on `,`. Each part is split at its first `=`; a part with no `=`, or with `=` as
+  its first character, is skipped. The key and the value are each trimmed exactly as JavaScript's
+  `String.prototype.trim` trims: a byte order mark and a no-break space are removed, but NEL (U+0085) and
+  U+001C are not, so a `t` or `v1` carrying one is malformed. Unknown schemes (such as `v0=`) are
+  ignored, and hex is compared without regard to case.
 - `t` is the last `t` in the header, and it must be 1 to 12 ASCII digits: no sign, exponent or
   non-ASCII digit. The HMAC is computed over `t` exactly as sent, leading zeros included, not over a
   number parsed from it.
