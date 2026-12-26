@@ -1,0 +1,2252 @@
+{
+  "consent.created": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "description": "The consent.created webhook.",
+    "additionalProperties": true,
+    "required": [
+      "version",
+      "id",
+      "type",
+      "occurred_at",
+      "sent_at",
+      "organization_id",
+      "source",
+      "origin",
+      "delivery",
+      "data"
+    ],
+    "properties": {
+      "version": {
+        "type": "string",
+        "description": "The webhook contract version, 2026-09-10 today."
+      },
+      "id": {
+        "type": "string",
+        "format": "uuid",
+        "description": "The event id; the same on every retry and replay, so a receiver can drop duplicates."
+      },
+      "type": {
+        "type": "string",
+        "const": "consent.created"
+      },
+      "occurred_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "sent_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "organization_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "source": {
+        "type": "string",
+        "const": "iqworks"
+      },
+      "origin": {
+        "type": "string",
+        "description": "Where the event was raised: \"database\" for an event raised when a record changes."
+      },
+      "delivery": {
+        "type": "object",
+        "title": "WebhookEventDelivery",
+        "additionalProperties": true,
+        "required": [
+          "id",
+          "subscription_id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "subscription_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "data": {
+        "type": "object",
+        "description": "The data of a consent.* webhook. Data-blind: identifiers arrive only as hashes.",
+        "additionalProperties": true,
+        "required": [
+          "consent_record_id",
+          "supersedes_record_id",
+          "audit_log_id",
+          "property_id",
+          "property_key",
+          "subject_id",
+          "subject_type",
+          "subject_email_hash",
+          "subject_phone_hash",
+          "consent_method",
+          "change_source",
+          "regulation_applied",
+          "geo_country",
+          "consented_at",
+          "first_consented_at",
+          "expires_at",
+          "privacy_notice",
+          "cookie_notice",
+          "consent_page_id",
+          "decisions",
+          "changed",
+          "proof"
+        ],
+        "properties": {
+          "consent_record_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "supersedes_record_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The record this one replaced, on consent.updated and consent.withdrawn."
+          },
+          "audit_log_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "property_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "property_key": {
+            "type": "string",
+            "description": "The property's public key."
+          },
+          "subject_id": {
+            "type": "string",
+            "description": "The pseudonymous subject key."
+          },
+          "subject_type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subject_email_hash": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subject_phone_hash": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "consent_method": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "change_source": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "regulation_applied": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "geo_country": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "consented_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "first_consented_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "expires_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "privacy_notice": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "title": "ConsentWebhookNotice",
+            "description": "The privacy notice version the person saw.",
+            "additionalProperties": true,
+            "required": [
+              "id",
+              "version"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "version": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          },
+          "cookie_notice": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "title": "ConsentWebhookNotice",
+            "description": "The cookie notice version the person saw.",
+            "additionalProperties": true,
+            "required": [
+              "id",
+              "version"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "version": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          },
+          "consent_page_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "decisions": {
+            "type": "object",
+            "title": "ConsentWebhookDecisions",
+            "additionalProperties": true,
+            "required": [
+              "purposes",
+              "categories",
+              "channels"
+            ],
+            "properties": {
+              "purposes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "title": "ConsentWebhookPurposeDecision",
+                  "additionalProperties": true,
+                  "required": [
+                    "consent_item_id",
+                    "label",
+                    "status",
+                    "is_required"
+                  ],
+                  "properties": {
+                    "consent_item_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "label": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "description": "The state of one purpose, category or channel decision: granted, denied, or withdrawn after it was granted.",
+                      "enum": [
+                        "granted",
+                        "denied",
+                        "withdrawn"
+                      ]
+                    },
+                    "is_required": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              },
+              "categories": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "title": "ConsentWebhookCodeDecision",
+                  "additionalProperties": true,
+                  "required": [
+                    "code",
+                    "status"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "description": "The state of one purpose, category or channel decision: granted, denied, or withdrawn after it was granted.",
+                      "enum": [
+                        "granted",
+                        "denied",
+                        "withdrawn"
+                      ]
+                    }
+                  }
+                }
+              },
+              "channels": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "title": "ConsentWebhookCodeDecision",
+                  "additionalProperties": true,
+                  "required": [
+                    "code",
+                    "status"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "description": "The state of one purpose, category or channel decision: granted, denied, or withdrawn after it was granted.",
+                      "enum": [
+                        "granted",
+                        "denied",
+                        "withdrawn"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "changed": {
+            "type": "object",
+            "title": "ConsentWebhookChanges",
+            "additionalProperties": true,
+            "required": [
+              "categories",
+              "channels"
+            ],
+            "properties": {
+              "categories": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Category codes whose decision changed."
+              },
+              "channels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Channel codes whose decision changed."
+              }
+            }
+          },
+          "proof": {
+            "type": "object",
+            "title": "ConsentWebhookProof",
+            "additionalProperties": true,
+            "required": [
+              "hash",
+              "previous_hash"
+            ],
+            "properties": {
+              "hash": {
+                "type": "string"
+              },
+              "previous_hash": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "consent.updated": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "description": "The consent.updated webhook.",
+    "additionalProperties": true,
+    "required": [
+      "version",
+      "id",
+      "type",
+      "occurred_at",
+      "sent_at",
+      "organization_id",
+      "source",
+      "origin",
+      "delivery",
+      "data"
+    ],
+    "properties": {
+      "version": {
+        "type": "string",
+        "description": "The webhook contract version, 2026-09-10 today."
+      },
+      "id": {
+        "type": "string",
+        "format": "uuid",
+        "description": "The event id; the same on every retry and replay, so a receiver can drop duplicates."
+      },
+      "type": {
+        "type": "string",
+        "const": "consent.updated"
+      },
+      "occurred_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "sent_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "organization_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "source": {
+        "type": "string",
+        "const": "iqworks"
+      },
+      "origin": {
+        "type": "string",
+        "description": "Where the event was raised: \"database\" for an event raised when a record changes."
+      },
+      "delivery": {
+        "type": "object",
+        "title": "WebhookEventDelivery",
+        "additionalProperties": true,
+        "required": [
+          "id",
+          "subscription_id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "subscription_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "data": {
+        "type": "object",
+        "description": "The data of a consent.* webhook. Data-blind: identifiers arrive only as hashes.",
+        "additionalProperties": true,
+        "required": [
+          "consent_record_id",
+          "supersedes_record_id",
+          "audit_log_id",
+          "property_id",
+          "property_key",
+          "subject_id",
+          "subject_type",
+          "subject_email_hash",
+          "subject_phone_hash",
+          "consent_method",
+          "change_source",
+          "regulation_applied",
+          "geo_country",
+          "consented_at",
+          "first_consented_at",
+          "expires_at",
+          "privacy_notice",
+          "cookie_notice",
+          "consent_page_id",
+          "decisions",
+          "changed",
+          "proof"
+        ],
+        "properties": {
+          "consent_record_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "supersedes_record_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The record this one replaced, on consent.updated and consent.withdrawn."
+          },
+          "audit_log_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "property_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "property_key": {
+            "type": "string",
+            "description": "The property's public key."
+          },
+          "subject_id": {
+            "type": "string",
+            "description": "The pseudonymous subject key."
+          },
+          "subject_type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subject_email_hash": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subject_phone_hash": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "consent_method": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "change_source": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "regulation_applied": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "geo_country": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "consented_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "first_consented_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "expires_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "privacy_notice": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "title": "ConsentWebhookNotice",
+            "description": "The privacy notice version the person saw.",
+            "additionalProperties": true,
+            "required": [
+              "id",
+              "version"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "version": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          },
+          "cookie_notice": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "title": "ConsentWebhookNotice",
+            "description": "The cookie notice version the person saw.",
+            "additionalProperties": true,
+            "required": [
+              "id",
+              "version"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "version": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          },
+          "consent_page_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "decisions": {
+            "type": "object",
+            "title": "ConsentWebhookDecisions",
+            "additionalProperties": true,
+            "required": [
+              "purposes",
+              "categories",
+              "channels"
+            ],
+            "properties": {
+              "purposes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "title": "ConsentWebhookPurposeDecision",
+                  "additionalProperties": true,
+                  "required": [
+                    "consent_item_id",
+                    "label",
+                    "status",
+                    "is_required"
+                  ],
+                  "properties": {
+                    "consent_item_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "label": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "description": "The state of one purpose, category or channel decision: granted, denied, or withdrawn after it was granted.",
+                      "enum": [
+                        "granted",
+                        "denied",
+                        "withdrawn"
+                      ]
+                    },
+                    "is_required": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              },
+              "categories": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "title": "ConsentWebhookCodeDecision",
+                  "additionalProperties": true,
+                  "required": [
+                    "code",
+                    "status"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "description": "The state of one purpose, category or channel decision: granted, denied, or withdrawn after it was granted.",
+                      "enum": [
+                        "granted",
+                        "denied",
+                        "withdrawn"
+                      ]
+                    }
+                  }
+                }
+              },
+              "channels": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "title": "ConsentWebhookCodeDecision",
+                  "additionalProperties": true,
+                  "required": [
+                    "code",
+                    "status"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "description": "The state of one purpose, category or channel decision: granted, denied, or withdrawn after it was granted.",
+                      "enum": [
+                        "granted",
+                        "denied",
+                        "withdrawn"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "changed": {
+            "type": "object",
+            "title": "ConsentWebhookChanges",
+            "additionalProperties": true,
+            "required": [
+              "categories",
+              "channels"
+            ],
+            "properties": {
+              "categories": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Category codes whose decision changed."
+              },
+              "channels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Channel codes whose decision changed."
+              }
+            }
+          },
+          "proof": {
+            "type": "object",
+            "title": "ConsentWebhookProof",
+            "additionalProperties": true,
+            "required": [
+              "hash",
+              "previous_hash"
+            ],
+            "properties": {
+              "hash": {
+                "type": "string"
+              },
+              "previous_hash": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "consent.withdrawn": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "description": "The consent.withdrawn webhook.",
+    "additionalProperties": true,
+    "required": [
+      "version",
+      "id",
+      "type",
+      "occurred_at",
+      "sent_at",
+      "organization_id",
+      "source",
+      "origin",
+      "delivery",
+      "data"
+    ],
+    "properties": {
+      "version": {
+        "type": "string",
+        "description": "The webhook contract version, 2026-09-10 today."
+      },
+      "id": {
+        "type": "string",
+        "format": "uuid",
+        "description": "The event id; the same on every retry and replay, so a receiver can drop duplicates."
+      },
+      "type": {
+        "type": "string",
+        "const": "consent.withdrawn"
+      },
+      "occurred_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "sent_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "organization_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "source": {
+        "type": "string",
+        "const": "iqworks"
+      },
+      "origin": {
+        "type": "string",
+        "description": "Where the event was raised: \"database\" for an event raised when a record changes."
+      },
+      "delivery": {
+        "type": "object",
+        "title": "WebhookEventDelivery",
+        "additionalProperties": true,
+        "required": [
+          "id",
+          "subscription_id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "subscription_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "data": {
+        "type": "object",
+        "description": "The data of a consent.* webhook. Data-blind: identifiers arrive only as hashes.",
+        "additionalProperties": true,
+        "required": [
+          "consent_record_id",
+          "supersedes_record_id",
+          "audit_log_id",
+          "property_id",
+          "property_key",
+          "subject_id",
+          "subject_type",
+          "subject_email_hash",
+          "subject_phone_hash",
+          "consent_method",
+          "change_source",
+          "regulation_applied",
+          "geo_country",
+          "consented_at",
+          "first_consented_at",
+          "expires_at",
+          "privacy_notice",
+          "cookie_notice",
+          "consent_page_id",
+          "decisions",
+          "changed",
+          "proof"
+        ],
+        "properties": {
+          "consent_record_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "supersedes_record_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The record this one replaced, on consent.updated and consent.withdrawn."
+          },
+          "audit_log_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "property_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "property_key": {
+            "type": "string",
+            "description": "The property's public key."
+          },
+          "subject_id": {
+            "type": "string",
+            "description": "The pseudonymous subject key."
+          },
+          "subject_type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subject_email_hash": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subject_phone_hash": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "consent_method": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "change_source": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "regulation_applied": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "geo_country": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "consented_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "first_consented_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "expires_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "privacy_notice": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "title": "ConsentWebhookNotice",
+            "description": "The privacy notice version the person saw.",
+            "additionalProperties": true,
+            "required": [
+              "id",
+              "version"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "version": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          },
+          "cookie_notice": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "title": "ConsentWebhookNotice",
+            "description": "The cookie notice version the person saw.",
+            "additionalProperties": true,
+            "required": [
+              "id",
+              "version"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "version": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          },
+          "consent_page_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "decisions": {
+            "type": "object",
+            "title": "ConsentWebhookDecisions",
+            "additionalProperties": true,
+            "required": [
+              "purposes",
+              "categories",
+              "channels"
+            ],
+            "properties": {
+              "purposes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "title": "ConsentWebhookPurposeDecision",
+                  "additionalProperties": true,
+                  "required": [
+                    "consent_item_id",
+                    "label",
+                    "status",
+                    "is_required"
+                  ],
+                  "properties": {
+                    "consent_item_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "label": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "description": "The state of one purpose, category or channel decision: granted, denied, or withdrawn after it was granted.",
+                      "enum": [
+                        "granted",
+                        "denied",
+                        "withdrawn"
+                      ]
+                    },
+                    "is_required": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              },
+              "categories": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "title": "ConsentWebhookCodeDecision",
+                  "additionalProperties": true,
+                  "required": [
+                    "code",
+                    "status"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "description": "The state of one purpose, category or channel decision: granted, denied, or withdrawn after it was granted.",
+                      "enum": [
+                        "granted",
+                        "denied",
+                        "withdrawn"
+                      ]
+                    }
+                  }
+                }
+              },
+              "channels": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "title": "ConsentWebhookCodeDecision",
+                  "additionalProperties": true,
+                  "required": [
+                    "code",
+                    "status"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "description": "The state of one purpose, category or channel decision: granted, denied, or withdrawn after it was granted.",
+                      "enum": [
+                        "granted",
+                        "denied",
+                        "withdrawn"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "changed": {
+            "type": "object",
+            "title": "ConsentWebhookChanges",
+            "additionalProperties": true,
+            "required": [
+              "categories",
+              "channels"
+            ],
+            "properties": {
+              "categories": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Category codes whose decision changed."
+              },
+              "channels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Channel codes whose decision changed."
+              }
+            }
+          },
+          "proof": {
+            "type": "object",
+            "title": "ConsentWebhookProof",
+            "additionalProperties": true,
+            "required": [
+              "hash",
+              "previous_hash"
+            ],
+            "properties": {
+              "hash": {
+                "type": "string"
+              },
+              "previous_hash": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "dsr.assigned": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "description": "The dsr.assigned webhook.",
+    "additionalProperties": true,
+    "required": [
+      "version",
+      "id",
+      "type",
+      "occurred_at",
+      "sent_at",
+      "organization_id",
+      "source",
+      "origin",
+      "delivery",
+      "data"
+    ],
+    "properties": {
+      "version": {
+        "type": "string",
+        "description": "The webhook contract version, 2026-09-10 today."
+      },
+      "id": {
+        "type": "string",
+        "format": "uuid",
+        "description": "The event id; the same on every retry and replay, so a receiver can drop duplicates."
+      },
+      "type": {
+        "type": "string",
+        "const": "dsr.assigned"
+      },
+      "occurred_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "sent_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "organization_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "source": {
+        "type": "string",
+        "const": "iqworks"
+      },
+      "origin": {
+        "type": "string",
+        "description": "Where the event was raised: \"database\" for an event raised when a record changes."
+      },
+      "delivery": {
+        "type": "object",
+        "title": "WebhookEventDelivery",
+        "additionalProperties": true,
+        "required": [
+          "id",
+          "subscription_id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "subscription_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "data": {
+        "type": "object",
+        "description": "The data of a dsr.* webhook. subject and details carry personal data only for an endpoint whose Admin turned it on.",
+        "additionalProperties": true,
+        "required": [
+          "dsr_id",
+          "request_id",
+          "request_type",
+          "status",
+          "country",
+          "regulation",
+          "subject_email_hash",
+          "assignee_id",
+          "submitted_at",
+          "subject"
+        ],
+        "properties": {
+          "dsr_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "request_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The reference the person was given."
+          },
+          "request_type": {
+            "type": "string"
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previous_status": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "On dsr.status_changed."
+          },
+          "subject_type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Not sent on dsr.overdue."
+          },
+          "subject_relationship": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Not sent on dsr.overdue."
+          },
+          "country": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "regulation": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "title": "DsrWebhookRegulation",
+            "additionalProperties": true,
+            "required": [
+              "id",
+              "code"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "code": {
+                "type": "string"
+              }
+            }
+          },
+          "subject_email_hash": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "assignee_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "previous_assignee_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "On dsr.assigned."
+          },
+          "submitted_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Not sent on dsr.overdue."
+          },
+          "due_days": {
+            "type": "integer",
+            "description": "On dsr.overdue."
+          },
+          "days_open": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "On dsr.overdue."
+          },
+          "subject": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "title": "DsrWebhookSubject",
+            "additionalProperties": true,
+            "required": [
+              "first_name",
+              "last_name",
+              "email"
+            ],
+            "properties": {
+              "first_name": {
+                "type": "string"
+              },
+              "last_name": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              }
+            }
+          },
+          "details": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The request details as submitted, with personal data on."
+          }
+        }
+      }
+    }
+  },
+  "dsr.created": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "description": "The dsr.created webhook.",
+    "additionalProperties": true,
+    "required": [
+      "version",
+      "id",
+      "type",
+      "occurred_at",
+      "sent_at",
+      "organization_id",
+      "source",
+      "origin",
+      "delivery",
+      "data"
+    ],
+    "properties": {
+      "version": {
+        "type": "string",
+        "description": "The webhook contract version, 2026-09-10 today."
+      },
+      "id": {
+        "type": "string",
+        "format": "uuid",
+        "description": "The event id; the same on every retry and replay, so a receiver can drop duplicates."
+      },
+      "type": {
+        "type": "string",
+        "const": "dsr.created"
+      },
+      "occurred_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "sent_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "organization_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "source": {
+        "type": "string",
+        "const": "iqworks"
+      },
+      "origin": {
+        "type": "string",
+        "description": "Where the event was raised: \"database\" for an event raised when a record changes."
+      },
+      "delivery": {
+        "type": "object",
+        "title": "WebhookEventDelivery",
+        "additionalProperties": true,
+        "required": [
+          "id",
+          "subscription_id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "subscription_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "data": {
+        "type": "object",
+        "description": "The data of a dsr.* webhook. subject and details carry personal data only for an endpoint whose Admin turned it on.",
+        "additionalProperties": true,
+        "required": [
+          "dsr_id",
+          "request_id",
+          "request_type",
+          "status",
+          "country",
+          "regulation",
+          "subject_email_hash",
+          "assignee_id",
+          "submitted_at",
+          "subject"
+        ],
+        "properties": {
+          "dsr_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "request_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The reference the person was given."
+          },
+          "request_type": {
+            "type": "string"
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previous_status": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "On dsr.status_changed."
+          },
+          "subject_type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Not sent on dsr.overdue."
+          },
+          "subject_relationship": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Not sent on dsr.overdue."
+          },
+          "country": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "regulation": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "title": "DsrWebhookRegulation",
+            "additionalProperties": true,
+            "required": [
+              "id",
+              "code"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "code": {
+                "type": "string"
+              }
+            }
+          },
+          "subject_email_hash": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "assignee_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "previous_assignee_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "On dsr.assigned."
+          },
+          "submitted_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Not sent on dsr.overdue."
+          },
+          "due_days": {
+            "type": "integer",
+            "description": "On dsr.overdue."
+          },
+          "days_open": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "On dsr.overdue."
+          },
+          "subject": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "title": "DsrWebhookSubject",
+            "additionalProperties": true,
+            "required": [
+              "first_name",
+              "last_name",
+              "email"
+            ],
+            "properties": {
+              "first_name": {
+                "type": "string"
+              },
+              "last_name": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              }
+            }
+          },
+          "details": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The request details as submitted, with personal data on."
+          }
+        }
+      }
+    }
+  },
+  "dsr.overdue": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "description": "The dsr.overdue webhook.",
+    "additionalProperties": true,
+    "required": [
+      "version",
+      "id",
+      "type",
+      "occurred_at",
+      "sent_at",
+      "organization_id",
+      "source",
+      "origin",
+      "delivery",
+      "data"
+    ],
+    "properties": {
+      "version": {
+        "type": "string",
+        "description": "The webhook contract version, 2026-09-10 today."
+      },
+      "id": {
+        "type": "string",
+        "format": "uuid",
+        "description": "The event id; the same on every retry and replay, so a receiver can drop duplicates."
+      },
+      "type": {
+        "type": "string",
+        "const": "dsr.overdue"
+      },
+      "occurred_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "sent_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "organization_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "source": {
+        "type": "string",
+        "const": "iqworks"
+      },
+      "origin": {
+        "type": "string",
+        "description": "Where the event was raised: \"database\" for an event raised when a record changes."
+      },
+      "delivery": {
+        "type": "object",
+        "title": "WebhookEventDelivery",
+        "additionalProperties": true,
+        "required": [
+          "id",
+          "subscription_id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "subscription_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "data": {
+        "type": "object",
+        "description": "The data of a dsr.* webhook. subject and details carry personal data only for an endpoint whose Admin turned it on.",
+        "additionalProperties": true,
+        "required": [
+          "dsr_id",
+          "request_id",
+          "request_type",
+          "status",
+          "country",
+          "regulation",
+          "subject_email_hash",
+          "assignee_id",
+          "submitted_at",
+          "subject"
+        ],
+        "properties": {
+          "dsr_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "request_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The reference the person was given."
+          },
+          "request_type": {
+            "type": "string"
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previous_status": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "On dsr.status_changed."
+          },
+          "subject_type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Not sent on dsr.overdue."
+          },
+          "subject_relationship": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Not sent on dsr.overdue."
+          },
+          "country": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "regulation": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "title": "DsrWebhookRegulation",
+            "additionalProperties": true,
+            "required": [
+              "id",
+              "code"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "code": {
+                "type": "string"
+              }
+            }
+          },
+          "subject_email_hash": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "assignee_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "previous_assignee_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "On dsr.assigned."
+          },
+          "submitted_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Not sent on dsr.overdue."
+          },
+          "due_days": {
+            "type": "integer",
+            "description": "On dsr.overdue."
+          },
+          "days_open": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "On dsr.overdue."
+          },
+          "subject": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "title": "DsrWebhookSubject",
+            "additionalProperties": true,
+            "required": [
+              "first_name",
+              "last_name",
+              "email"
+            ],
+            "properties": {
+              "first_name": {
+                "type": "string"
+              },
+              "last_name": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              }
+            }
+          },
+          "details": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The request details as submitted, with personal data on."
+          }
+        }
+      }
+    }
+  },
+  "dsr.status_changed": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "description": "The dsr.status_changed webhook.",
+    "additionalProperties": true,
+    "required": [
+      "version",
+      "id",
+      "type",
+      "occurred_at",
+      "sent_at",
+      "organization_id",
+      "source",
+      "origin",
+      "delivery",
+      "data"
+    ],
+    "properties": {
+      "version": {
+        "type": "string",
+        "description": "The webhook contract version, 2026-09-10 today."
+      },
+      "id": {
+        "type": "string",
+        "format": "uuid",
+        "description": "The event id; the same on every retry and replay, so a receiver can drop duplicates."
+      },
+      "type": {
+        "type": "string",
+        "const": "dsr.status_changed"
+      },
+      "occurred_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "sent_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "organization_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "source": {
+        "type": "string",
+        "const": "iqworks"
+      },
+      "origin": {
+        "type": "string",
+        "description": "Where the event was raised: \"database\" for an event raised when a record changes."
+      },
+      "delivery": {
+        "type": "object",
+        "title": "WebhookEventDelivery",
+        "additionalProperties": true,
+        "required": [
+          "id",
+          "subscription_id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "subscription_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "data": {
+        "type": "object",
+        "description": "The data of a dsr.* webhook. subject and details carry personal data only for an endpoint whose Admin turned it on.",
+        "additionalProperties": true,
+        "required": [
+          "dsr_id",
+          "request_id",
+          "request_type",
+          "status",
+          "country",
+          "regulation",
+          "subject_email_hash",
+          "assignee_id",
+          "submitted_at",
+          "subject"
+        ],
+        "properties": {
+          "dsr_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "request_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The reference the person was given."
+          },
+          "request_type": {
+            "type": "string"
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previous_status": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "On dsr.status_changed."
+          },
+          "subject_type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Not sent on dsr.overdue."
+          },
+          "subject_relationship": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Not sent on dsr.overdue."
+          },
+          "country": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "regulation": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "title": "DsrWebhookRegulation",
+            "additionalProperties": true,
+            "required": [
+              "id",
+              "code"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "code": {
+                "type": "string"
+              }
+            }
+          },
+          "subject_email_hash": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "assignee_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "previous_assignee_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "On dsr.assigned."
+          },
+          "submitted_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Not sent on dsr.overdue."
+          },
+          "due_days": {
+            "type": "integer",
+            "description": "On dsr.overdue."
+          },
+          "days_open": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "On dsr.overdue."
+          },
+          "subject": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "title": "DsrWebhookSubject",
+            "additionalProperties": true,
+            "required": [
+              "first_name",
+              "last_name",
+              "email"
+            ],
+            "properties": {
+              "first_name": {
+                "type": "string"
+              },
+              "last_name": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              }
+            }
+          },
+          "details": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The request details as submitted, with personal data on."
+          }
+        }
+      }
+    }
+  },
+  "webhook.test": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "description": "The webhook.test event, sent on demand to check an endpoint. Nobody subscribes to it.",
+    "additionalProperties": true,
+    "required": [
+      "version",
+      "id",
+      "type",
+      "occurred_at",
+      "sent_at",
+      "organization_id",
+      "source",
+      "delivery",
+      "data"
+    ],
+    "properties": {
+      "version": {
+        "type": "string"
+      },
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "type": {
+        "type": "string",
+        "const": "webhook.test"
+      },
+      "occurred_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "sent_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "organization_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "source": {
+        "type": "string",
+        "const": "iqworks"
+      },
+      "origin": {
+        "type": "string"
+      },
+      "delivery": {
+        "type": "object",
+        "title": "WebhookDeliveryInfo",
+        "additionalProperties": true,
+        "required": [
+          "id",
+          "subscription_id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "subscription_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Null when the test is sent before the endpoint is saved."
+          }
+        }
+      },
+      "data": {
+        "type": "object",
+        "title": "WebhookTestData",
+        "additionalProperties": true,
+        "required": [
+          "test",
+          "message"
+        ],
+        "properties": {
+          "test": {
+            "type": "boolean",
+            "const": true
+          },
+          "message": {
+            "type": "string"
+          },
+          "consent_record_id": {
+            "type": "string"
+          },
+          "subject_id": {
+            "type": "string"
+          },
+          "subject_email_hash": {
+            "type": "string"
+          },
+          "consent_method": {
+            "type": "string"
+          },
+          "regulation_applied": {
+            "type": "string"
+          },
+          "geo_country": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

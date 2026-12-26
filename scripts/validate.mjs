@@ -5,6 +5,7 @@ import Ajv2020 from 'ajv/dist/2020.js';
 const read = (path) => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'));
 const schema = read('schema/vectors.schema.json');
 const vectors = read('vectors/vectors.json');
+const webhookSchemas = read('webhooks/schemas.json');
 
 const errors = [];
 const validate = new Ajv2020({ allErrors: true, strict: true }).compile(schema);
@@ -55,8 +56,22 @@ if (errors.length === 0) {
   }
 }
 
+// Postgres validates payloads with these schemas through pg_jsonschema, which resolves no references.
+const webhookTypes = Object.keys(webhookSchemas);
+if (webhookTypes.length === 0) errors.push('webhooks/schemas.json has no event types');
+for (const [type, eventSchema] of Object.entries(webhookSchemas)) {
+  if (eventSchema.$schema !== 'https://json-schema.org/draft/2020-12/schema') errors.push(`webhooks/schemas.json "${type}": $schema is not draft 2020-12`);
+  if (JSON.stringify(eventSchema).includes('"$ref"')) errors.push(`webhooks/schemas.json "${type}": contains a $ref`);
+  if (eventSchema.properties?.type?.const !== type) errors.push(`webhooks/schemas.json "${type}": properties.type.const is not "${type}"`);
+  try {
+    new Ajv2020({ strict: true, validateFormats: false }).compile(eventSchema);
+  } catch (e) {
+    errors.push(`webhooks/schemas.json "${type}": ${e.message}`);
+  }
+}
+
 if (errors.length > 0) {
-  console.error(`vectors/vectors.json is not valid:\n${errors.map((e) => `  ${e}`).join('\n')}`);
+  console.error(`vectors/vectors.json or webhooks/schemas.json is not valid:\n${errors.map((e) => `  ${e}`).join('\n')}`);
   process.exit(1);
 }
 
@@ -68,3 +83,4 @@ const count = [
   vectors.idempotencyKey.cases,
 ].reduce((n, cases) => n + cases.length, 0);
 console.log(`vectors/vectors.json is valid: ${count} cases`);
+console.log(`webhooks/schemas.json is valid: ${webhookTypes.length} event types`);

@@ -8,6 +8,7 @@ in another, behaves exactly as the ConsentIQ server does.
 |---|---|
 | [`vectors/vectors.json`](vectors/vectors.json) | The cases and their expected results |
 | [`schema/vectors.schema.json`](schema/vectors.schema.json) | JSON Schema (draft 2020-12) for that file; SDKs can rely on its shape |
+| [`webhooks/schemas.json`](webhooks/schemas.json) | One JSON Schema (draft 2020-12) per webhook event type, for validating payloads |
 
 `vectors/vectors.json` is generated from the ConsentIQ server's own signing and normalization code.
 **Do not edit it by hand.** A change is made on the server and the file is regenerated, so the expected
@@ -96,6 +97,35 @@ PHP, Ruby, Java and .NET, `$` also matches before a trailing newline, and Ruby's
 newline, so the cases include keys with a newline. Anchor with `\A` and `\z` (`\Z` in Python), or check
 the length and the characters directly.
 
+## Webhook payload schemas: `webhooks/schemas.json`
+
+An object keyed by webhook event type (`consent.created`, `dsr.status_changed`, `webhook.test` and the
+rest), each value a JSON Schema (draft 2020-12) for that event's payload. It is generated from the same
+OpenAPI description the SDKs are generated from, so it states exactly what a receiver is promised.
+**Do not edit it by hand.**
+
+Each schema is self-contained: every reference is inlined and none contains a `$ref`, so a validator
+that resolves no references can use it as is. The keywords used are limited to `type`, `properties`,
+`required`, `additionalProperties`, `items`, `enum`, `const`, `format` and annotations. `format` is an
+annotation in draft 2020-12, so most validators do not enforce it by default. Objects allow
+additional properties, since a new field is a minor change.
+
+To check a payload, pick the schema by the payload's `type` and validate against it. In Postgres with
+the `pg_jsonschema` extension:
+
+```sql
+select jsonb_matches_schema(schemas -> (payload ->> 'type'), payload)
+from (select '<contents of webhooks/schemas.json>'::json as schemas, '<payload>'::jsonb as payload) t;
+```
+
+In Node with Ajv:
+
+```js
+import Ajv2020 from 'ajv/dist/2020.js';
+const validate = new Ajv2020({ validateFormats: false }).compile(schemas[payload.type]);
+validate(payload);
+```
+
 ## Using the vectors in an SDK
 
 Check this repository out in CI at the full commit SHA of a release tag, load `vectors/vectors.json`, and
@@ -137,7 +167,7 @@ npm test
 
 `npm test` validates `vectors/vectors.json` against the schema, checks that case IDs are unique, and
 recomputes every `identityToken.sign` and `webhookSignature.sign` value with `node:crypto`, failing on any
-mismatch. CI runs the same check on every pull request.
+mismatch. It also compiles every schema in `webhooks/schemas.json` in strict mode and fails on a `$ref`. CI runs the same check on every pull request.
 
 ## License
 
