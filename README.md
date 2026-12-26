@@ -28,8 +28,9 @@ or refuse the input (throw, return an error, whatever is idiomatic):
   forms the server accepts but an SDK cannot safely guess at, such as a phone number without its `+`.
 - Returning any other value is a failure.
 
-Emails are trimmed and lowercased; phone numbers become E.164 (`+` and digits only). Trimming removes
-Unicode whitespace, including a byte order mark, a no-break space and NEL (U+0085). Lowercasing follows
+Emails are trimmed and lowercased; phone numbers become E.164 (`+` and digits only). Trimming removes what
+JavaScript's `trim()` removes: Unicode whitespace and line terminators, including a byte order mark and a
+no-break space, but not NEL (U+0085), which stays part of the address. Lowercasing follows
 Unicode's locale-independent rules, as JavaScript's `toLowerCase` does: a final `Σ` becomes `ς`, `İ`
 becomes `i̇` (two code points), and `ß` stays `ß`. Use these rules rather than a language default that
 depends on the locale.
