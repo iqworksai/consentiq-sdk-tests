@@ -110,6 +110,11 @@ that resolves no references can use it as is. The keywords used are limited to `
 annotation in draft 2020-12, so most validators do not enforce it by default. Objects allow
 additional properties, since a new field is a minor change.
 
+Enum values, such as a decision's `status`, are closed in this file: a payload with a value the schema
+does not list fails validation. A new value is therefore a contract change, announced with a new
+contract version in the payload's `version` field. The SDK models are more lenient and still accept
+an enum value they do not know, so an SDK receiver keeps working across that change.
+
 To check a payload, pick the schema by the payload's `type` and validate against it. In Postgres with
 the `pg_jsonschema` extension:
 

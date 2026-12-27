@@ -19,7 +19,7 @@
     "properties": {
       "version": {
         "type": "string",
-        "description": "The webhook contract version, 2026-09-10 today."
+        "description": "The webhook contract version, a date in YYYY-MM-DD form. A new version is announced when the contract changes."
       },
       "id": {
         "type": "string",
@@ -417,7 +417,7 @@
     "properties": {
       "version": {
         "type": "string",
-        "description": "The webhook contract version, 2026-09-10 today."
+        "description": "The webhook contract version, a date in YYYY-MM-DD form. A new version is announced when the contract changes."
       },
       "id": {
         "type": "string",
@@ -815,7 +815,7 @@
     "properties": {
       "version": {
         "type": "string",
-        "description": "The webhook contract version, 2026-09-10 today."
+        "description": "The webhook contract version, a date in YYYY-MM-DD form. A new version is announced when the contract changes."
       },
       "id": {
         "type": "string",
@@ -1213,7 +1213,7 @@
     "properties": {
       "version": {
         "type": "string",
-        "description": "The webhook contract version, 2026-09-10 today."
+        "description": "The webhook contract version, a date in YYYY-MM-DD form. A new version is announced when the contract changes."
       },
       "id": {
         "type": "string",
@@ -1450,7 +1450,7 @@
     "properties": {
       "version": {
         "type": "string",
-        "description": "The webhook contract version, 2026-09-10 today."
+        "description": "The webhook contract version, a date in YYYY-MM-DD form. A new version is announced when the contract changes."
       },
       "id": {
         "type": "string",
@@ -1687,7 +1687,7 @@
     "properties": {
       "version": {
         "type": "string",
-        "description": "The webhook contract version, 2026-09-10 today."
+        "description": "The webhook contract version, a date in YYYY-MM-DD form. A new version is announced when the contract changes."
       },
       "id": {
         "type": "string",
@@ -1924,7 +1924,7 @@
     "properties": {
       "version": {
         "type": "string",
-        "description": "The webhook contract version, 2026-09-10 today."
+        "description": "The webhook contract version, a date in YYYY-MM-DD form. A new version is announced when the contract changes."
       },
       "id": {
         "type": "string",
