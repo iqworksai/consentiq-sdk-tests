@@ -83,6 +83,8 @@
           "subject_type",
           "subject_email_hash",
           "subject_phone_hash",
+          "identity_id",
+          "attribute_values",
           "consent_method",
           "change_source",
           "regulation_applied",
@@ -143,6 +145,40 @@
               "string",
               "null"
             ]
+          },
+          "identity_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The person who held the record's email or phone when the consent was given; null on a record with neither, such as a cookie banner's."
+          },
+          "attribute_values": {
+            "type": "array",
+            "description": "The form's additional field values, as keyed hashes, never the values. Empty when the form had none.",
+            "items": {
+              "type": "object",
+              "title": "ConsentWebhookAttributeValue",
+              "additionalProperties": true,
+              "required": [
+                "attribute_id",
+                "name",
+                "hash"
+              ],
+              "properties": {
+                "attribute_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "hash": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "consent_method": {
             "type": [
@@ -481,6 +517,8 @@
           "subject_type",
           "subject_email_hash",
           "subject_phone_hash",
+          "identity_id",
+          "attribute_values",
           "consent_method",
           "change_source",
           "regulation_applied",
@@ -541,6 +579,40 @@
               "string",
               "null"
             ]
+          },
+          "identity_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The person who held the record's email or phone when the consent was given; null on a record with neither, such as a cookie banner's."
+          },
+          "attribute_values": {
+            "type": "array",
+            "description": "The form's additional field values, as keyed hashes, never the values. Empty when the form had none.",
+            "items": {
+              "type": "object",
+              "title": "ConsentWebhookAttributeValue",
+              "additionalProperties": true,
+              "required": [
+                "attribute_id",
+                "name",
+                "hash"
+              ],
+              "properties": {
+                "attribute_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "hash": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "consent_method": {
             "type": [
@@ -879,6 +951,8 @@
           "subject_type",
           "subject_email_hash",
           "subject_phone_hash",
+          "identity_id",
+          "attribute_values",
           "consent_method",
           "change_source",
           "regulation_applied",
@@ -939,6 +1013,40 @@
               "string",
               "null"
             ]
+          },
+          "identity_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The person who held the record's email or phone when the consent was given; null on a record with neither, such as a cookie banner's."
+          },
+          "attribute_values": {
+            "type": "array",
+            "description": "The form's additional field values, as keyed hashes, never the values. Empty when the form had none.",
+            "items": {
+              "type": "object",
+              "title": "ConsentWebhookAttributeValue",
+              "additionalProperties": true,
+              "required": [
+                "attribute_id",
+                "name",
+                "hash"
+              ],
+              "properties": {
+                "attribute_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "hash": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "consent_method": {
             "type": [
@@ -1275,6 +1383,7 @@
           "country",
           "regulation",
           "subject_email_hash",
+          "subject_phone_hash",
           "assignee_id",
           "submitted_at",
           "subject"
@@ -1352,7 +1461,15 @@
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "description": "Set on a request made with an email, null on one made with a phone."
+          },
+          "subject_phone_hash": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Set on a request made with a phone, null on one made with an email."
           },
           "assignee_id": {
             "type": [
@@ -1405,7 +1522,8 @@
             "required": [
               "first_name",
               "last_name",
-              "email"
+              "email",
+              "phone"
             ],
             "properties": {
               "first_name": {
@@ -1415,7 +1533,18 @@
                 "type": "string"
               },
               "email": {
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The email the request was made with; null when it was made with a phone."
+              },
+              "phone": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The phone the request was made with, in E.164; null when it was made with an email."
               }
             }
           },
@@ -1512,6 +1641,7 @@
           "country",
           "regulation",
           "subject_email_hash",
+          "subject_phone_hash",
           "assignee_id",
           "submitted_at",
           "subject"
@@ -1589,7 +1719,15 @@
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "description": "Set on a request made with an email, null on one made with a phone."
+          },
+          "subject_phone_hash": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Set on a request made with a phone, null on one made with an email."
           },
           "assignee_id": {
             "type": [
@@ -1642,7 +1780,8 @@
             "required": [
               "first_name",
               "last_name",
-              "email"
+              "email",
+              "phone"
             ],
             "properties": {
               "first_name": {
@@ -1652,7 +1791,18 @@
                 "type": "string"
               },
               "email": {
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The email the request was made with; null when it was made with a phone."
+              },
+              "phone": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The phone the request was made with, in E.164; null when it was made with an email."
               }
             }
           },
@@ -1749,6 +1899,7 @@
           "country",
           "regulation",
           "subject_email_hash",
+          "subject_phone_hash",
           "assignee_id",
           "submitted_at",
           "subject"
@@ -1826,7 +1977,15 @@
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "description": "Set on a request made with an email, null on one made with a phone."
+          },
+          "subject_phone_hash": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Set on a request made with a phone, null on one made with an email."
           },
           "assignee_id": {
             "type": [
@@ -1879,7 +2038,8 @@
             "required": [
               "first_name",
               "last_name",
-              "email"
+              "email",
+              "phone"
             ],
             "properties": {
               "first_name": {
@@ -1889,7 +2049,18 @@
                 "type": "string"
               },
               "email": {
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The email the request was made with; null when it was made with a phone."
+              },
+              "phone": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The phone the request was made with, in E.164; null when it was made with an email."
               }
             }
           },
@@ -1986,6 +2157,7 @@
           "country",
           "regulation",
           "subject_email_hash",
+          "subject_phone_hash",
           "assignee_id",
           "submitted_at",
           "subject"
@@ -2063,7 +2235,15 @@
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "description": "Set on a request made with an email, null on one made with a phone."
+          },
+          "subject_phone_hash": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Set on a request made with a phone, null on one made with an email."
           },
           "assignee_id": {
             "type": [
@@ -2116,7 +2296,8 @@
             "required": [
               "first_name",
               "last_name",
-              "email"
+              "email",
+              "phone"
             ],
             "properties": {
               "first_name": {
@@ -2126,7 +2307,18 @@
                 "type": "string"
               },
               "email": {
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The email the request was made with; null when it was made with a phone."
+              },
+              "phone": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The phone the request was made with, in E.164; null when it was made with an email."
               }
             }
           },
